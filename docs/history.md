@@ -10,6 +10,7 @@ Each version's replaced files are in [`../sportspredict/archive/`](../sportspred
 | v4.3 / v4.3.1 | Dec 15–16 | Logit stretch on Q3–Q5, Q9 base 66, player model added; its Q2 and Q10 injury deltas dropped after they cost points. |
 | v4.4 | Dec 16–17 | Full bench table for all 30 teams, home terms for Q4 and Q5, tighter caps. |
 | v5 | Dec 17 | Exact crowd rescoring with walk-forward tests on 56 graded games. Q5 now comes from the market margin alone, Q9 flat at 61, Q10 flat at 53. Q3, Q4, Q6, Q7 and Q8 unchanged. |
+| v5.1 | Dec 20 | Recalibrated on 75 graded games. Q2, Q9 and Q10 now blend a flat base rate with half the player model's tilt (`player_blend`), centred so the base rate sets the level. Backtest: Q2 −86 to +28, Q9 +16 to +63, Q10 +32 to +68 RBP. The daily helper uses the blend and refreshes Q2. Everything else unchanged. |
 
 ## Making a new version
 

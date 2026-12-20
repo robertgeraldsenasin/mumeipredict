@@ -1,4 +1,4 @@
-# Mumei lessons (v5, Dec 17, 2026)
+# Mumei lessons (v5.1, Dec 20 2026)
 
 Settings for the current round, base rates, and rules learned from reviews. Where this file and the playbook disagree, this file wins. The v3 copy of this file, the playbook and the calculator are in `archive/v3-2026-12-08/`.
 
@@ -186,3 +186,24 @@ Rules from this round:
 - Q5 comes only from `q5_from_margin(m)`. Refresh it whenever the market moves 3+ points.
 - Q9 = 61 and Q10 = 53 unless a star is ruled out (Q9 −3; Q10 unchanged).
 - Keep using the exact-RBP backtest (lobby Brier = own Brier + RBP/100) for every future change, and accept a change only if it wins walk-forward.
+
+
+## Recalibration round 5, Dec 20 (v5.1)
+
+Graded games: 75 (19 new since v5). On those 19 new games v5 scored +229 RBP, so the v5 rules for Q1, Q3, Q4, Q5, Q6, Q7 and Q8 stay unchanged.
+
+| Q | Last 55 games, as submitted | Best tested alternative | Decision |
+|---|---|---|---|
+| Q2 2+ DD | −106 (−63 on the 19 new games) | flat 52 + 0.5 × (player model − 0.456): +28 over 75 games, versus −86 for flat | **adopt** |
+| Q9 5+ threes | −41 | flat 61 + 0.5 × (player model − 0.497): +63 over 75, better in all 3 blocks of 25 games | **adopt** |
+| Q10 losing team 25+ | +16 | flat 53 + 0.5 × (player model − 0.528): +68 over 75, versus +32 | **adopt** |
+| Q5 fouls | v5 margin model +198 | refit on the margin +113; foul gap plus margin +58 | keep v5 |
+| Q3 bench | v5 +103 | refits +28 to +39 | keep v5 |
+| Q4 turnovers | v5 +69 | refits −6 to +21 | keep v5 |
+| Q6 both lead in the 4th | +106 | logistic on the margin +117 (small gain) | keep for now, re-test at 100 games |
+| Q8 30+ scorer | +66 | player-model blends lower | keep |
+
+Rules:
+- Q2, Q9 and Q10 come from `mumei_calc.player_blend(home, away, p_home, home_out, away_out)`. It needs mumei_players.py and players.csv in the same folder. Pass ruled-out players by name in home_out/away_out.
+- The blend is centred on the flat base rate, so the player model only tilts each game. Don't use the raw player-model level, because its Q9 level is about 11 points too low.
+- players.csv is dated Dec 13. Refresh it when it's possible (basketball-reference per-game table).

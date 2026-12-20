@@ -39,7 +39,7 @@ Raw model numbers go through the same steps every time:
 4. **Round** to a whole percent.
 5. **Check consistency** across the questions of one game (for example, a lopsided margin should lower "both teams lead late").
 
-Where a model shows no signal against a constant, the constant wins. In v5, two questions are flat numbers for that reason.
+Where a model shows no signal against a constant, the constant wins. When a model has some signal but an unreliable level, centre it: use the base rate as the level and add only part of the model's deviation from its own average (`base + w·(model − model average)`). v5.1 does this for three player questions.
 
 ## 4. Testing a change
 

@@ -88,6 +88,12 @@ class MatchesCalculator(unittest.TestCase):
         for v in res.values():
             self.assertTrue(3 <= v <= 97)
 
+    def test_player_blend(self):
+        r = C.player_blend("Memphis Grizzlies", "Milwaukee Bucks", 0.6)
+        self.assertEqual(set(r), {"Q2", "Q9", "Q10"})
+        for v in r.values():
+            self.assertTrue(0 < v < 1)
+
 
 class ScoringTests(unittest.TestCase):
     def test_brier(self):

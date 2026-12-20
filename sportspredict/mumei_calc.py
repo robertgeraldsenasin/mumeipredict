@@ -1,4 +1,4 @@
-"""Mumei calculator v5 (Dec 17, 2026: market-margin model for Q5, flat Q9 and Q10).
+"""Mumei calculator v5.1 (Dec 20, 2026: Q2, Q9, Q10 = 50/50 blend of the player model and a flat base; v5 Dec 17: market-margin Q5).
 v5 walk-forward backtest on 56 graded games (trained on earlier games only, scored on the last 36,
 exact lobby RBP): Q5 from the market margin alone +166 to +223 RBP vs +19 submitted and +49 for v4.4;
 Q9 flat 61 +11 vs -46 submitted (the team/shooter tilt had no signal, corr -0.03);
@@ -64,6 +64,19 @@ def q5_from_margin(m, named_is_home=True):
 # v5 Q9 and Q10: flat. Neither the shooter tilt (Q9) nor the margin tilt (Q10) beat a constant.
 Q9_FLAT = 61
 Q10_FLAT = 53
+Q2_FLAT = 52
+# v5.1 (Dec 20): p = flat base + 0.5 * (mumei_players.raw() - raw model's average). Centring keeps the
+# flat base rate as the level and uses the player model only for game-to-game tilt. Backtest, 75 graded games:
+# Q2 -86 -> +28 RBP, Q9 +16 -> +63 (better in all 3 game blocks), Q10 +32 -> +68. Q8 stays as is.
+# tuple = (weight, flat base %, raw-model average over the 75 games)
+PLAYER_BLEND = {"Q2": (0.5, Q2_FLAT, 0.456), "Q9": (0.5, Q9_FLAT, 0.497), "Q10": (0.5, Q10_FLAT, 0.528)}
+def player_blend(home, away, p_home, home_out=(), away_out=()):
+    """Returns {Q2,Q9,Q10: prob}. home/away: full team names. Needs mumei_players.py + players.csv next to this file."""
+    import importlib, os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    MP = importlib.import_module("mumei_players")
+    r = MP.raw(key(home), key(away), p_home, tuple(home_out), tuple(away_out))
+    return {k: base / 100 + w * (r[k] - mu) for k, (w, base, mu) in PLAYER_BLEND.items()}
 def stretch(key_, p):
     k = STRETCH.get(key_, 1.0)
     if k == 1.0: return p

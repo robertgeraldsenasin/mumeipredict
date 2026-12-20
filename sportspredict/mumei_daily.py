@@ -9,7 +9,7 @@ def load(p):
     f=json.load(open(p)); t=f[0]['text'] if isinstance(f,list) and 'text' in f[0] else None
     d=json.loads(t) if t else f
     return d['items'] if isinstance(d,dict) else d
-ms=load(sys.argv[1]); preds=load(sys.argv[2]); MK=json.load(open(sys.argv[3])); now=sys.argv[4]
+ms=load(sys.argv[1]); preds=load(sys.argv[2]); MK=json.load(open(sys.argv[3])); now=sys.argv[4]; ALL=len(sys.argv)>5 and sys.argv[5]=='all'
 P={p['market_id']:p for p in preds}
 def qtype(q):
     q=q.lower()
@@ -40,15 +40,16 @@ for name in sorted(g,key=lambda n:T[n]):
      'Q5':C.q5_from_margin(m),  # v5: market-margin model
      'Q6':W['Q6']*C.q6_both_lead(m)+(1-W['Q6'])*B['Q6']/100,
      'Q7':0.6*C.q7_both_25((tot+m)/8,(tot-m)/8)+0.4*C.BASE_RATES.get('Q7',47)/100,
-     'Q8':min(.65,max(.45,0.55+0.003*(tot-226))),'Q9':C.Q9_FLAT/100,'Q10':C.Q10_FLAT/100}  # v5: flat
+     'Q8':min(.65,max(.45,0.55+0.003*(tot-226)))}
+    calc.update(C.player_blend(h,a,p1))  # v5.1: Q2/Q9/Q10 player-model blend
     out={}
     for k,v in calc.items():
         v=C.pct(C.stretch(k,v) if hasattr(C,'stretch') else v); lo,hi=C.Q_CAPS.get(k,(3,97)); out[k]=min(hi,max(lo,v))
     if all(q[k][1] is None for k in q):
         new_batches[name]=[{'market_id':q[k][0],'lobby_id':'14e606a7-0334-4992-b9e0-5b0f9e49cdf9','probability':out[k]} for k in q]
         print('NEW',T[name][5:16],name,out)
-    elif tip-nowd<timedelta(hours=36):
-        refresh=['Q1','Q5','Q6','Q9','Q10']+(['Q7','Q8'] if mk and mk[2] else [])
+    elif tip-nowd<timedelta(hours=36) or ALL:
+        refresh=['Q1','Q2','Q5','Q6','Q9','Q10']+(['Q7','Q8'] if mk and mk[2] else [])
         ch=[]
         for k in refresh:
             old=q[k][1]['probability']
